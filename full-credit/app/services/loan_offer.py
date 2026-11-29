@@ -73,7 +73,13 @@ class LoanOfferService:
         )
         self.loanOffers.append(loanOffer4)  
         
+        logging.info("4 offers have been created")
+        logging.info(self.loanOffers)
+        
         self.loanOffers = self.calculation_offers(self.loanOffers)
+        
+        logging.info("Offers have been calculated")
+        logging.info(self.loanOffers)
             
         return sorted(self.loanOffers, key=lambda offer: offer.rate)
     

@@ -9,7 +9,7 @@ from dateutil.relativedelta import relativedelta
 import numpy_financial as npf
 
 import javaproperties
-
+import logging
 
 with open('./app/properties.properties', 'r', encoding='latin-1') as fp:
     props = javaproperties.load(fp)
@@ -29,7 +29,14 @@ class CalcCreditService:
         )
         
         self.calculating_credit_total_amount(credit_dto)
+        
+        logging.info('Calculation of the monthly payment and interest rate')
+        logging.info(credit_dto)
+                
         self.calculating_credit_schedule_payments(credit_dto)
+        
+        logging.info('Full loan calculation')
+        logging.info(credit_dto)
         
         return credit_dto
     
@@ -45,8 +52,8 @@ class CalcCreditService:
             credit_dto.rate -= int(props["salary_rate"])
             
         monthlyRate = credit_dto.rate / 100 / 12
-        credit_dto.monthlyPayment = (credit_dto.amount * monthlyRate * (1 + monthlyRate) ** credit_dto.term) / ((1 + monthlyRate) ** credit_dto.term - 1)
-        credit_dto.monthlyPayment = round(credit_dto.monthlyPayment, 2)
+        credit_dto.monthlyPayment = round((credit_dto.amount * monthlyRate * (1 + monthlyRate) ** credit_dto.term) / ((1 + monthlyRate) ** credit_dto.term - 1), 2)
+        
         return credit_dto
     
     def calculating_credit_schedule_payments(self, credit_dto: CreditDto):
