@@ -2,3 +2,4 @@ fastapi[all]
 uvicorn
 python-dateutil
 javaproperties
+numpy_financial
