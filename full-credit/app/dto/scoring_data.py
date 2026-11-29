@@ -9,12 +9,12 @@ with open('./app/properties.properties', 'r', encoding='latin-1') as fp:
 class ScoringDataDto(BaseModel):
     amount: float = Field(...)
     term: int = Field(...) # month
-    first_name: str = Field(...)
+    firstName: str = Field(...)
     last_name: str = Field(...)
-    middle_name: str = Field(...)
+    middleName: str = Field(...)
     birth_date: BirthDate = Field(...)
-    passport_series: str = Field(..., pattern=r"^\d{4}$")
-    passport_number: str = Field(..., pattern=r"^\d{6}$")
+    passportSeries: str = Field(..., pattern=r"^\d{4}$")
+    passportNumber: str = Field(..., pattern=r"^\d{6}$")
     isInsuranceEnabled: bool = Field(...)
     isSalaryClient: bool = Field(...)
     
@@ -38,7 +38,7 @@ class ScoringDataDto(BaseModel):
         
         return v
     
-    @field_validator('passport_series')
+    @field_validator('passportSeries')
     def passport_series_not_space(cls, v: str) -> str:
         v = v.strip().replace(" ", "")
         
@@ -47,7 +47,7 @@ class ScoringDataDto(BaseModel):
         
         return v
     
-    @field_validator('passport_number')
+    @field_validator('passportNumber')
     def passport_number_not_space(cls, v: str) -> str:
         v = v.strip().replace(" ", "")
         
