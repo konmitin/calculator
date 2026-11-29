@@ -10,9 +10,9 @@ from datetime import date
 with open('./app/properties.properties', 'r', encoding='latin-1') as fp:
     props = javaproperties.load(fp)
 
-class LoanOfferService:
-    loanOffers: list = list()
-    lastError: str = ""
+class LoanOfferService:    
+    def __init__(self):
+        self.loanOffers = list()
     
     def calculation_offers(self, offers: list[LoanOfferDto]):
         
@@ -26,7 +26,7 @@ class LoanOfferService:
             if(offer.isSalaryClient):
                 offer.rate -= int(props["salary_rate"])
                 
-            offer.totalAmount += offer.requestedAmount + (offer.requestedAmount * (offer.rate / 100)) * (offer.term / 12)
+            offer.totalAmount += round(offer.requestedAmount + (offer.requestedAmount * (offer.rate / 100)) * (offer.term / 12), 2)
             offer.monthlyPayment = round(offer.totalAmount / offer.term, 2)
             
         return offers

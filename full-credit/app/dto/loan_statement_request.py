@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field, field_validator, EmailStr
+from pydantic import BaseModel, Field, field_validator, EmailStr, ValidationError
 from app.validation.birth_date import BirthDate
 
 import javaproperties
@@ -10,48 +10,48 @@ with open('./app/properties.properties', 'r', encoding='latin-1') as fp:
 class LoanStatementRequestDto(BaseModel):
     amount: float = Field(...) # сумма кредита
     term: int = Field(...) # month
-    first_name: str = Field(...)
-    middle_name: str = Field(...)
+    firstName: str = Field(...)
+    middleName: str = Field(...)
     email: EmailStr = Field(...)
     birth_date: BirthDate = Field(...)
-    passport_series: str = Field(..., pattern=r"^\d{4}$")
-    passport_number: str = Field(..., pattern=r"^\d{6}$")
+    passportSeries: str = Field(..., pattern=r"^\d{4}$")
+    passportNumber: str = Field(..., pattern=r"^\d{6}$")
     
     @field_validator('amount')
     def amount_positive(cls, v: float) -> float:
         if v <= 0:
-            raise ValueError("Amount must be positive and cannot be 0")
+            raise ValidationError("Amount must be positive and cannot be 0")
         
         if(v < float(props["min_amount"])):
-            raise ValueError(f"Minimum loan amount {props["min_amount"]}")
+            raise ValidationError(f"Minimum loan amount {props["min_amount"]}")
         
         return v
     
     @field_validator('term')
     def term_positive(cls, v: int) -> int:
         if v <= 0:
-            raise ValueError("Term must be positive and cannot be 0")
+            raise ValidationError("Term must be positive and cannot be 0")
         
         if(v < float(props["min_term"])):
-            raise ValueError(f"Minimum loan term {props["min_term"]} (months)")
+            raise ValidationError(f"Minimum loan term {props["min_term"]} (months)")
         
         return v
     
-    @field_validator('passport_series')
+    @field_validator('passportSeries')
     def passport_series_not_space(cls, v: str) -> str:
         v = v.strip().replace(" ", "")
         
         if len(v) < 4:
-            raise ValueError("Passport series incorrect")
+            raise ValidationError("Passport series incorrect")
         
         return v
     
-    @field_validator('passport_number')
+    @field_validator('passportNumber')
     def passport_number_not_space(cls, v: str) -> str:
         v = v.strip().replace(" ", "")
         
         if len(v) < 6:
-            raise ValueError("Passport number incorrect")
+            raise ValidationError("Passport number incorrect")
         
         return v
     

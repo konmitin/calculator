@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from app.dto.loan_statement_request import LoanStatementRequestDto
 from app.dto.loan_offer import LoanOfferDto
 from app.services.loan_offer import LoanOfferService
@@ -19,14 +19,13 @@ def get_offers(LoanStatementRequest: LoanStatementRequestDto) -> list[LoanOfferD
         
         
     except ValueError as e:
-        logging.error(loanOffers)
+        logging.error("Failed to create offers: %s", e)
         
-        return JSONResponse(
-            status_code=405,          
+        return HTTPException(
+            status_code=400,          
             content={"error": f"{e}"}
         )
         
-    logging.info("Sorted list of offers")
-    logging.info(loanOffers)
+    logging.info("Sorted list of offers", loanOffers)
     
     return loanOffers
