@@ -10,7 +10,7 @@ class ScoringDataDto(BaseModel):
     amount: float = Field(...)
     term: int = Field(...) # month
     firstName: str = Field(...)
-    last_name: str = Field(...)
+    lastName: str = Field(...)
     middleName: str = Field(...)
     birth_date: BirthDate = Field(...)
     passportSeries: str = Field(..., pattern=r"^\d{4}$")
