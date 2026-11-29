@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field, field_validator, EmailStr
-from datetime import date
-from dateutil.relativedelta import relativedelta
+from app.validation.birth_date import BirthDate
+
 import javaproperties
 import logging
 
@@ -13,7 +13,7 @@ class LoanStatementRequestDto(BaseModel):
     first_name: str = Field(...)
     middle_name: str = Field(...)
     email: EmailStr = Field(...)
-    birth_date: date = Field(...)
+    birth_date: BirthDate = Field(...)
     passport_series: str = Field(..., pattern=r"^\d{4}$")
     passport_number: str = Field(..., pattern=r"^\d{6}$")
     
@@ -25,16 +25,6 @@ class LoanStatementRequestDto(BaseModel):
         if(v < float(props["min_amount"])):
             raise ValueError(f"Minimum loan amount {props["min_amount"]}")
         
-        return v
-    
-    @field_validator('birth_date')
-    def birth_date_validate(cls, v: date) -> date:
-        current = date.today()
-        diff = relativedelta(current, v)
-        
-        if(diff.years < 18 or diff.years > 70):
-            raise ValueError("The borrower's age must be 18 or older, but not over 70 years")
-    
         return v
     
     @field_validator('term')
