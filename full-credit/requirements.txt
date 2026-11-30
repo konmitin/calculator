@@ -3,4 +3,4 @@ uvicorn
 python-dateutil
 javaproperties
 numpy_financial
-tests
+pytest
