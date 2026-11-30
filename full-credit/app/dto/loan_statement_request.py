@@ -20,20 +20,20 @@ class LoanStatementRequestDto(BaseModel):
     @field_validator('amount')
     def amount_positive(cls, v: float) -> float:
         if v <= 0:
-            raise ValidationError("Amount must be positive and cannot be 0")
+            raise ValueError("Amount must be positive and cannot be 0")
         
         if(v < float(props["min_amount"])):
-            raise ValidationError(f"Minimum loan amount {props["min_amount"]}")
+            raise ValueError(f"Minimum loan amount {props["min_amount"]}")
         
         return v
     
     @field_validator('term')
     def term_positive(cls, v: int) -> int:
         if v <= 0:
-            raise ValidationError("Term must be positive and cannot be 0")
+            raise ValueError("Term must be positive and cannot be 0")
         
         if(v < float(props["min_term"])):
-            raise ValidationError(f"Minimum loan term {props["min_term"]} (months)")
+            raise ValueError(f"Minimum loan term {props["min_term"]} (months)")
         
         return v
     
@@ -42,7 +42,7 @@ class LoanStatementRequestDto(BaseModel):
         v = v.strip().replace(" ", "")
         
         if len(v) < 4:
-            raise ValidationError("Passport series incorrect")
+            raise ValueError("Passport series incorrect")
         
         return v
     
@@ -51,7 +51,7 @@ class LoanStatementRequestDto(BaseModel):
         v = v.strip().replace(" ", "")
         
         if len(v) < 6:
-            raise ValidationError("Passport number incorrect")
+            raise ValueError("Passport number incorrect")
         
         return v
     

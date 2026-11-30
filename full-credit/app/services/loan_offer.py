@@ -18,7 +18,8 @@ class LoanOfferService:
         
         for offer in offers:
             offer.rate = int(props["base_rate"])
-             
+            offer.totalAmount += offer.requestedAmount
+            
             if(offer.isInsuranceEnabled):
                 offer.rate -= int(props["insurance_rate"])
                 offer.totalAmount += int(props["insurance_price"])
@@ -26,8 +27,10 @@ class LoanOfferService:
             if(offer.isSalaryClient):
                 offer.rate -= int(props["salary_rate"])
                 
-            offer.totalAmount += round(offer.requestedAmount + (offer.requestedAmount * (offer.rate / 100)) * (offer.term / 12), 2)
-            offer.monthlyPayment = round(offer.totalAmount / offer.term, 2)
+            
+            monthlyRate = offer.rate / 100 / 12
+            offer.monthlyPayment = round((offer.totalAmount * monthlyRate * (1 + monthlyRate) ** offer.term) / ((1 + monthlyRate) ** offer.term - 1), 2)
+                    
             
         return offers
         
@@ -81,7 +84,7 @@ class LoanOfferService:
         logging.info("Offers have been calculated")
         logging.info(self.loanOffers)
             
-        return sorted(self.loanOffers, key=lambda offer: offer.rate)
+        return sorted(self.loanOffers, key=lambda offer: offer.rate, reverse=True)
     
     
 
