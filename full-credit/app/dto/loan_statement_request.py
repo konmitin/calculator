@@ -14,8 +14,8 @@ class LoanStatementRequestDto(BaseModel):
     middleName: str = Field(...)
     email: EmailStr = Field(...)
     birth_date: BirthDate = Field(...)
-    passportSeries: str = Field(..., pattern=r"^\d{4}$")
-    passportNumber: str = Field(..., pattern=r"^\d{6}$")
+    passportSeries: str = Field(..., pattern=r"^\d{4}$", repr=False)
+    passportNumber: str = Field(..., pattern=r"^\d{6}$", repr=False)
     
     @field_validator('amount')
     def amount_positive(cls, v: float) -> float:

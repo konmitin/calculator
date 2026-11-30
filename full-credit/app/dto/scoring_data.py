@@ -11,10 +11,10 @@ class ScoringDataDto(BaseModel):
     term: int = Field(...) # month
     firstName: str = Field(...)
     lastName: str = Field(...)
-    middleName: str = Field(...)
+    middleName: str = Field(..., repr=False)
     birth_date: BirthDate = Field(...)
-    passportSeries: str = Field(..., pattern=r"^\d{4}$")
-    passportNumber: str = Field(..., pattern=r"^\d{6}$")
+    passportSeries: str = Field(..., pattern=r"^\d{4}$", repr=False)
+    passportNumber: str = Field(..., pattern=r"^\d{6}$", repr=False)
     isInsuranceEnabled: bool = Field(...)
     isSalaryClient: bool = Field(...)
     
