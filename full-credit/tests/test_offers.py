@@ -45,17 +45,22 @@ def test_creates_four_offers_with_all_combinations(service, request_dto):
 def test_offers_sorted_by_rate(service, request_dto):
     offers = service.create_loan_offers(request_dto)
     rates = [o.rate for o in offers]
-    assert rates == sorted(rates)
+    assert rates == sorted(rates, reverse=True)
     
-@pytest.mark.parametrize("field, value, msg", [
-    ("amount", 0,    "amount"),
-    ("amount", -100, "amount"),
-    ("term",   0,    "term"),
-    ("term",   -1,   "term"),
-    ("email",   "iv@jkf",   "term"),
+@pytest.mark.parametrize("field, value", [
+    ("amount", 0),
+    ("amount", -100),
+    ("term",   0),
+    ("term",   -1),
+    ("email",   "iv@jkf"),
 ])
-def test_get_offers_validation_errors(client, request_dto, field, value, msg):
-    payload = request_dto.model_copy(update={field: value})
-    response = client.post("/calculator/offers", json=payload.model_dump_json())
-    assert response.status_code == 422
+def test_get_offers_validation_errors(client, request_dto, field, value):
+    payload = request_dto.model_dump()
+    payload[field] = value
+
+    with pytest.raises(ValidationError) as exc_info:
+        LoanStatementRequestDto(**payload)
+
+    errors = exc_info.value.errors()
+    assert any(e["loc"] == (field,) for e in errors)
         

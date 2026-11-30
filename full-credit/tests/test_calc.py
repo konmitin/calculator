@@ -1,5 +1,6 @@
 import math
 from datetime import date
+from pydantic import ValidationError
 
 import pytest
 
@@ -65,3 +66,20 @@ def test_schedule_has_term_payments(service_factory):
 def test_remaining_debt_zero_at_end(service_factory):
     dto = service_factory(term=12).calculating_credit()
     assert dto.paymentSchedule[-1].remainingDebt == 0
+    
+@pytest.mark.parametrize("field, value", [
+    ("amount", 0),
+    ("amount", -100),
+    ("term",   0),
+    ("term",   -1),
+    ("birth_date",   "2023-07-11"),
+])
+def test_get_calc_validation_errors(scoring_data, field, value):
+    payload = scoring_data.model_dump()
+    payload[field] = value
+
+    with pytest.raises(ValidationError) as exc_info:
+        ScoringDataDto(**payload)
+
+    errors = exc_info.value.errors()
+    assert any(e["loc"] == (field,) for e in errors)
