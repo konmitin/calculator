@@ -13,7 +13,7 @@ class LoanStatementRequestDto(BaseModel):
     firstName: str = Field(...)
     middleName: str = Field(...)
     email: EmailStr = Field(...)
-    birth_date: BirthDate = Field(...)
+    birthDate: BirthDate = Field(...)
     passportSeries: str = Field(..., pattern=r"^\d{4}$", repr=False)
     passportNumber: str = Field(..., pattern=r"^\d{6}$", repr=False)
     
