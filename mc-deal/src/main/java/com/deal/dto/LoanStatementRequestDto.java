@@ -3,13 +3,14 @@ package com.deal.dto;
 import com.deal.validation.Adult;
 import jakarta.validation.constraints.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.Period;
 
 public record LoanStatementRequestDto(
         @NotNull(message="Поле amount не может быть пустым")
         @DecimalMin(value = "100000", message = "Minimum loan amount 100000")
-        Double amount,
+        BigDecimal amount,
         @NotNull(message="Поле term не может быть пустым")
         @Min(value = 24, message = "Minimum loan term 24 (months)")
         Integer term,

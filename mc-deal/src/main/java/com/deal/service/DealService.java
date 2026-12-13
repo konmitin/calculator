@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 @Service
@@ -64,7 +65,7 @@ public class DealService {
         statement.status = StatementStatus.PREAPPROVAL;
         statement.statusHistory.add(new StatementStatusHistoryDto(
                 StatementStatus.PREAPPROVAL,
-                statement.creationDate,
+                LocalDateTime.now(),
                 ChangeType.MANUAL
         ));
 
@@ -132,7 +133,7 @@ public class DealService {
 
         credit = creditRepository.save(credit);
 
-        log.info("Create new credit: " + credit.id.toString());
+        log.info("Create new credit");
 
         statement.credit = credit;
         statement.status = StatementStatus.CC_APPROVED;
@@ -153,7 +154,7 @@ public class DealService {
                 offer.requestedAmount(),
                 offer.term(),
                 client.firstName,
-                "",
+                Objects.requireNonNullElse(client.lastName, ""),
                 client.middleName,
                 client.birthDate,
                 client.passport.series(),

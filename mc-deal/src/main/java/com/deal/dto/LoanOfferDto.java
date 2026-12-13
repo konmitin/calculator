@@ -1,14 +1,15 @@
 package com.deal.dto;
 
+import java.math.BigDecimal;
 import java.util.UUID;
 
 public record LoanOfferDto(
         UUID statementId,
-        Double requestedAmount,
-        Double totalAmount,
+        BigDecimal requestedAmount,
+        BigDecimal totalAmount,
         Integer term,
-        Double monthlyPayment,
-        Float rate,
+        BigDecimal monthlyPayment,
+        BigDecimal rate,
         Boolean isInsuranceEnabled,
         Boolean isSalaryClient
 ) {
