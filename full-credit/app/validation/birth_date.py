@@ -5,7 +5,7 @@ from datetime import date
 from dateutil.relativedelta import relativedelta
 
 
-def birth_date_validate(v: date) -> date:
+def birthDate_validate(v: date) -> date:
     current = date.today()
     diff = relativedelta(current, v)
     
@@ -14,4 +14,4 @@ def birth_date_validate(v: date) -> date:
 
     return v
 
-BirthDate = Annotated[date, AfterValidator(birth_date_validate)]
+BirthDate = Annotated[date, AfterValidator(birthDate_validate)]

@@ -24,7 +24,7 @@ def scoring_data():
         firstName="Ivan",
         lastName="Ivanov",
         middleName="Ivanovich",
-        birth_date="1990-01-01",
+        birthDate="1990-01-01",
         passportSeries="1234",
         passportNumber="123456",
         isInsuranceEnabled=False,
@@ -72,7 +72,7 @@ def test_remaining_debt_zero_at_end(service_factory):
     ("amount", -100),
     ("term",   0),
     ("term",   -1),
-    ("birth_date",   "2023-07-11"),
+    ("birthDate",   "2023-07-11"),
 ])
 def test_get_calc_validation_errors(scoring_data, field, value):
     payload = scoring_data.model_dump()

@@ -30,7 +30,7 @@ def request_dto():
         firstName="Ivan",
         middleName="Ivanovich",
         email="ivan@example.com",
-        birth_date="1990-01-01",
+        birthDate="1990-01-01",
         passportSeries="1234",
         passportNumber="123456",
     )
