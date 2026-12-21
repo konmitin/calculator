@@ -1,5 +1,6 @@
 package com.deal.exception;
 
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
@@ -7,6 +8,7 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.client.ResourceAccessException;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -30,15 +32,49 @@ public class GlobalExceptionHandler {
         return problem;
     }
 
+    @ExceptionHandler(NullPointerException.class)
+    public ProblemDetail handleNullPointer(NullPointerException ex) {
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                ex.getMessage()
+        );
+
+        problem.setTitle("Ошибка доступа базы данных, обратитесь в техническую поддержку!");
+        return problem;
+    }
+
+    @ExceptionHandler(ResourceAccessException.class)
+    public ProblemDetail handleResourceAccess(ResourceAccessException ex) {
+
+        ProblemDetail problem = ProblemDetail.forStatus(
+                HttpStatus.INTERNAL_SERVER_ERROR
+        );
+
+        problem.setTitle("Внешний сервис недоступен!");
+        return problem;
+    }
+
+    @ExceptionHandler(EntityNotFoundException.class)
+    public ProblemDetail handleEntityNotFound(EntityNotFoundException ex) {
+
+        ProblemDetail problem = ProblemDetail.forStatus(
+                HttpStatus.BAD_REQUEST
+        );
+
+        problem.setTitle(ex.getMessage());
+        return problem;
+    }
+
     @ExceptionHandler(RuntimeException.class)
     public ProblemDetail handleRuntime(RuntimeException ex) {
 
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
-                HttpStatus.BAD_REQUEST,
+                HttpStatus.INTERNAL_SERVER_ERROR,
                 ex.getMessage()
         );
 
-        problem.setTitle("Некорректный запрос");
+        problem.setTitle("Внутренняя ошибка сервера");
         return problem;
     }
 }

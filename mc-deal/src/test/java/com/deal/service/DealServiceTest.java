@@ -41,21 +41,20 @@ class DealServiceTest {
     @InjectMocks private DealService dealService;
 
     private LoanStatementRequestDto requestDto;
-    private UUID statementId;
 
     @BeforeEach
     void setUp() {
         requestDto = new LoanStatementRequestDto(
                 new BigDecimal("100000"),
-                12,
+                24,
                 "Ivan",
+                "Ivanov",
                 "Ivanovich",
                 "ivan@example.com",
                 LocalDate.of(1990, 1, 1),
                 "1234",
                 "567890"
         );
-        statementId = UUID.randomUUID();
     }
 
     @Test
@@ -63,9 +62,7 @@ class DealServiceTest {
     void statement_shouldSaveClientAndStatementAndReturnOffersWithStatementId() {
         when(clientRepository.save(any(Client.class))).thenAnswer(inv -> inv.getArgument(0));
         when(statementRepository.save(any(Statement.class))).thenAnswer(inv -> {
-            Statement s = inv.getArgument(0);
-            s.id = statementId;
-            return s;
+            return inv.getArgument(0);
         });
 
         LoanOfferDto offer1 = buildOffer(UUID.randomUUID(), false, false);
@@ -81,17 +78,17 @@ class DealServiceTest {
         assertEquals("Ivanovich", savedClient.middleName);
         assertEquals("ivan@example.com", savedClient.email);
         assertEquals(LocalDate.of(1990, 1, 1), savedClient.birthDate);
-        assertEquals("1234", savedClient.passport.series());
-        assertEquals("567890", savedClient.passport.number());
+        assertEquals("1234", savedClient.getPassport().series());
+        assertEquals("567890", savedClient.getPassport().number());
 
         ArgumentCaptor<Statement> statementCaptor = ArgumentCaptor.forClass(Statement.class);
         verify(statementRepository).save(statementCaptor.capture());
         Statement savedStmt = statementCaptor.getValue();
-        assertEquals(StatementStatus.PREAPPROVAL, savedStmt.status);
-        assertSame(savedClient, savedStmt.client);
-        assertEquals(1, savedStmt.statusHistory.size());
+        assertEquals(StatementStatus.PREAPPROVAL, savedStmt.getStatus());
+        assertSame(savedClient, savedStmt.getClient());
+        assertEquals(1, savedStmt.getStatusHistory().size());
 
-        StatementStatusHistoryDto history = savedStmt.statusHistory.getFirst();
+        StatementStatusHistoryDto history = savedStmt.getStatusHistory().getFirst();
         assertEquals(StatementStatus.PREAPPROVAL, history.status());
         assertEquals(ChangeType.MANUAL, history.changeType());
         assertNotNull(history.time(), "creationDate истории не должен быть null");
@@ -101,8 +98,8 @@ class DealServiceTest {
         );
 
         assertEquals(2, result.size());
-        assertEquals(statementId, result.get(0).statementId());
-        assertEquals(statementId, result.get(1).statementId());
+        assertEquals(savedStmt.getId(), result.get(0).statementId());
+        assertEquals(savedStmt.getId(), result.get(1).statementId());
         assertEquals(offer1.requestedAmount(), result.get(0).requestedAmount());
         assertEquals(offer1.term(), result.get(0).term());
         assertEquals(offer1.isInsuranceEnabled(), result.get(0).isInsuranceEnabled());
@@ -116,9 +113,7 @@ class DealServiceTest {
     void statement_shouldReturnEmptyListWhenCalculatorReturnsNothing() {
         when(clientRepository.save(any(Client.class))).thenAnswer(inv -> inv.getArgument(0));
         when(statementRepository.save(any(Statement.class))).thenAnswer(inv -> {
-            Statement s = inv.getArgument(0);
-            s.id = statementId;
-            return s;
+            return inv.getArgument(0);
         });
         when(calculatorService.getOffers(requestDto)).thenReturn(List.of());
 
@@ -133,9 +128,9 @@ class DealServiceTest {
     void selectOffer_shouldCreateCreditAndUpdateStatement() {
         // given
         Statement statement = buildStatement();
-        when(statementRepository.findById(statementId)).thenReturn(Optional.of(statement));
+        when(statementRepository.findById(statement.getId())).thenReturn(Optional.of(statement));
 
-        LoanOfferDto offer = buildOffer(statementId, true, true);
+        LoanOfferDto offer = buildOffer(statement.getId(), true, true);
 
         CreditDto creditDto = new CreditDto(
                 BigDecimal.valueOf(100000),
@@ -145,15 +140,13 @@ class DealServiceTest {
                 BigDecimal.valueOf(17.0),
                 true,
                 true,
-                List.of()
+                new PaymentScheduleDto()
         );
         when(calculatorService.calculateCredit(any(ScoringDataDto.class))).thenReturn(creditDto);
 
         UUID creditId = UUID.randomUUID();
         when(creditRepository.save(any(Credit.class))).thenAnswer(inv -> {
-            Credit c = inv.getArgument(0);
-            c.id = creditId;
-            return c;
+            return inv.getArgument(0);
         });
         when(statementRepository.save(any(Statement.class))).thenAnswer(inv -> inv.getArgument(0));
 
@@ -166,7 +159,7 @@ class DealServiceTest {
         assertEquals(offer.term(), scoring.term());
         assertEquals("Ivan", scoring.firstName());
 
-        assertEquals("", scoring.lastName());
+        assertEquals("Ivanov", scoring.lastName());
         assertEquals("Ivanovich", scoring.middleName());
         assertEquals(LocalDate.of(1990, 1, 1), scoring.birthDate());
         assertEquals("1234", scoring.passportSeries());
@@ -187,19 +180,21 @@ class DealServiceTest {
         assertEquals(creditDto.paymentSchedule(), savedCredit.paymentSchedule);
 
         verify(statementRepository, atLeast(2)).save(statement);
-        assertEquals(StatementStatus.CC_APPROVED, statement.status);
+        assertEquals(StatementStatus.CC_APPROVED, statement.getStatus());
         assertSame(offer, statement.appliedOffer);
-        assertNotNull(statement.credit);
-        assertEquals(creditId, statement.credit.id);
-        assertTrue(statement.statusHistory.stream()
+        assertNotNull(statement.getCredit());
+        assertEquals(creditId, statement.getCredit().getId());
+        assertTrue(statement.getStatusHistory().stream()
                 .anyMatch(h -> h.status() == StatementStatus.APPROVED && h.changeType() == ChangeType.MANUAL));
-        assertTrue(statement.statusHistory.stream()
+        assertTrue(statement.getStatusHistory().stream()
                 .anyMatch(h -> h.status() == StatementStatus.CC_APPROVED && h.changeType() == ChangeType.AUTOMATIC));
     }
 
     @Test
     @DisplayName("selectOffer(): выбрасывает RuntimeException, если заявка не найдена")
     void selectOffer_shouldThrowWhenStatementNotFound() {
+        UUID statementId = UUID.randomUUID();
+
         when(statementRepository.findById(statementId)).thenReturn(Optional.empty());
 
         LoanOfferDto offer = buildOffer(statementId, false, false);
@@ -216,33 +211,33 @@ class DealServiceTest {
     @DisplayName("selectOffer(): заявка помечается APPROVED до вызова калькулятора")
     void selectOffer_shouldMarkStatementApprovedBeforeCreditCalculation() {
         Statement statement = buildStatement();
-        when(statementRepository.findById(statementId)).thenReturn(Optional.of(statement));
+        when(statementRepository.findById(statement.getId())).thenReturn(Optional.of(statement));
 
-        LoanOfferDto offer = buildOffer(statementId, false, false);
+        LoanOfferDto offer = buildOffer(statement.getId(), false, false);
 
         when(calculatorService.calculateCredit(any(ScoringDataDto.class)))
                 .thenAnswer(inv -> {
-                    assertEquals(StatementStatus.APPROVED, statement.status);
+                    assertEquals(StatementStatus.APPROVED, statement.getStatus());
                     assertSame(offer, statement.appliedOffer);
                     return new CreditDto(
                             BigDecimal.TEN, 1, BigDecimal.ONE, BigDecimal.ONE,
-                            BigDecimal.ONE, false, false, List.of());
+                            BigDecimal.ONE, false, false, new PaymentScheduleDto());
                 });
         when(creditRepository.save(any(Credit.class))).thenAnswer(inv -> inv.getArgument(0));
         when(statementRepository.save(any(Statement.class))).thenAnswer(inv -> inv.getArgument(0));
 
         dealService.selectOffer(offer);
 
-        assertEquals(StatementStatus.CC_APPROVED, statement.status);
+        assertEquals(StatementStatus.CC_APPROVED, statement.getStatus());
     }
 
     @Test
     @DisplayName("selectOffer(): флаги offer пробрасываются в scoringData и credit")
     void selectOffer_shouldPropagateInsuranceAndSalaryFlags() {
         Statement statement = buildStatement();
-        when(statementRepository.findById(statementId)).thenReturn(Optional.of(statement));
+        when(statementRepository.findById(statement.getId())).thenReturn(Optional.of(statement));
 
-        LoanOfferDto offer = buildOffer(statementId, false, true);
+        LoanOfferDto offer = buildOffer(statement.getId(), false, true);
 
         when(calculatorService.calculateCredit(any(ScoringDataDto.class)))
                 .thenAnswer(inv -> {
@@ -251,7 +246,7 @@ class DealServiceTest {
                     assertTrue(s.isSalaryClient());
                     return new CreditDto(
                             BigDecimal.TEN, 1, BigDecimal.ONE, BigDecimal.ONE,
-                            BigDecimal.ONE, false, true, List.of());
+                            BigDecimal.ONE, false, true, new PaymentScheduleDto());
                 });
         when(creditRepository.save(any(Credit.class))).thenAnswer(inv -> inv.getArgument(0));
         when(statementRepository.save(any(Statement.class))).thenAnswer(inv -> inv.getArgument(0));
@@ -267,16 +262,15 @@ class DealServiceTest {
 
     private Statement buildStatement() {
         Statement statement = new Statement();
-        statement.id = statementId;
-        statement.status = StatementStatus.PREAPPROVAL;
+        statement.setStatus(StatementStatus.PREAPPROVAL);
         statement.creationDate = LocalDateTime.now();
         Client client = new Client();
         client.firstName = "Ivan";
         client.middleName = "Ivanovich";
         client.email = "ivan@example.com";
         client.birthDate = LocalDate.of(1990, 1, 1);
-        client.passport = new PassportDto("1234", "567890");
-        statement.client = client;
+        client.setPassport(new PassportDto("1234", "567890"));
+        statement.setClient(client);
         return statement;
     }
 

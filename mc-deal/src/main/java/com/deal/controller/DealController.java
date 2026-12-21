@@ -2,14 +2,10 @@ package com.deal.controller;
 
 import com.deal.dto.LoanOfferDto;
 import com.deal.dto.LoanStatementRequestDto;
-import com.deal.repository.ClientRepository;
-import com.deal.repository.StatementRepository;
 import com.deal.service.DealService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.client.RestClient;
 
 import java.util.List;
 
