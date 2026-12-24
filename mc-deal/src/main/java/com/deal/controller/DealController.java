@@ -4,6 +4,7 @@ import com.deal.dto.LoanOfferDto;
 import com.deal.dto.LoanStatementRequestDto;
 import com.deal.service.DealService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -11,13 +12,10 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/deal")
+@RequiredArgsConstructor
 public class DealController {
 
     private final DealService dealService;
-
-    public DealController(DealService dealService){
-        this.dealService = dealService;
-    }
 
     @PostMapping("/statement")
     public ResponseEntity<List<LoanOfferDto>> createStatement(

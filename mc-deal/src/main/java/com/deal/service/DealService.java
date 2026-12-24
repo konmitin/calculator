@@ -64,27 +64,11 @@ public class DealService {
     }
 
     public void selectOffer(LoanOfferDto loanOfferDto) {
-
-
         UUID statementId = loanOfferDto.statementId();
 
         log.info("Statement in request: {}", statementId);
 
-        Statement statement = statementRepository.findById(statementId)
-                .orElseThrow(() ->
-                            {
-                                log.error("Statement not found: {}", statementId);
-                                return new EntityNotFoundException("Statement not found");
-                            }
-                        );
-
-
-        statement.setStatusAndHistory(StatementStatus.APPROVED, ChangeType.MANUAL);
-
-        statement.appliedOffer = loanOfferDto;
-        statementRepository.save(statement);
-
-        log.info("Saved offer: {}", loanOfferDto);
+        Statement statement = statementService.applyOffer(statementId, loanOfferDto);
 
         ScoringDataDto scoringDataDto = buildScoringData(statement, loanOfferDto);
 
@@ -95,10 +79,7 @@ public class DealService {
 
         log.info("Create new credit {}", credit.getId());
 
-        statement.setCredit(credit);
-        statement.setStatusAndHistory(StatementStatus.CC_APPROVED, ChangeType.AUTOMATIC);
-
-        statementRepository.save(statement);
+        statementService.applyCredit(statement, credit);
     }
 
     private ScoringDataDto buildScoringData(Statement statement, LoanOfferDto offer) {
@@ -107,10 +88,10 @@ public class DealService {
         return new ScoringDataDto(
                 offer.requestedAmount(),
                 offer.term(),
-                client.firstName,
-                client.lastName,
-                client.middleName,
-                client.birthDate,
+                client.getFirstName(),
+                client.getLastName(),
+                client.getMiddleName(),
+                client.getBirthDate(),
                 client.getPassport().series(),
                 client.getPassport().number(),
                 offer.isInsuranceEnabled(),

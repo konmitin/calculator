@@ -37,13 +37,13 @@ public class Statement {
     @Column(name="status")
     private StatementStatus status;
     @CreationTimestamp
-    public LocalDateTime creationDate;
-    public LocalDateTime signDate;
+    private LocalDateTime creationDate;
+    private LocalDateTime signDate;
     @JdbcTypeCode(SqlTypes.JSON)
-    public LoanOfferDto appliedOffer;
+    private LoanOfferDto appliedOffer;
     @JdbcTypeCode(SqlTypes.JSON)
     private List<StatementStatusHistoryDto> statusHistory = new ArrayList<>();
-    public String ses_code;
+    private String ses_code;
 
     public void setStatusAndHistory(StatementStatus status, ChangeType changeType) {
         this.status = status;

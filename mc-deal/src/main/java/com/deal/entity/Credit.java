@@ -9,6 +9,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -21,15 +22,15 @@ public class Credit {
     @GeneratedValue(strategy = GenerationType.UUID)
     @Setter(AccessLevel.NONE)
     private UUID id;
-    public BigDecimal amount;
-    public Integer term;
-    public BigDecimal monthlyPayment;
-    public BigDecimal rate;
-    public BigDecimal psk;
+    private BigDecimal amount;
+    private Integer term;
+    private BigDecimal monthlyPayment;
+    private BigDecimal rate;
+    private BigDecimal psk;
     @JdbcTypeCode(SqlTypes.JSON)
-    public PaymentScheduleDto paymentSchedule;
+    private List<PaymentScheduleDto> paymentSchedule;
     @Column(name="insurance_enabled")
-    public Boolean isInsuranceEnabled;
+    private Boolean isInsuranceEnabled;
     @Column(name = "salary_client")
-    public Boolean isSalaryClient;
+    private Boolean isSalaryClient;
 }

@@ -1,6 +1,7 @@
 package com.deal.dto;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public record CreditDto(
         BigDecimal amount,
@@ -10,5 +11,5 @@ public record CreditDto(
         BigDecimal psk,
         Boolean isInsuranceEnabled,
         Boolean isSalaryClient,
-        PaymentScheduleDto paymentSchedule
+        List<PaymentScheduleDto> paymentSchedule
 ) {}

@@ -1,6 +1,7 @@
 package com.deal.exception;
 
 import jakarta.persistence.EntityNotFoundException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
@@ -13,6 +14,7 @@ import org.springframework.web.client.ResourceAccessException;
 import java.util.HashMap;
 import java.util.Map;
 
+@Slf4j
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -34,13 +36,14 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(NullPointerException.class)
     public ProblemDetail handleNullPointer(NullPointerException ex) {
+        log.error("Unexpected NullPointerException occurred: {}", ex.getMessage(), ex);
 
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
                 HttpStatus.INTERNAL_SERVER_ERROR,
                 ex.getMessage()
         );
 
-        problem.setTitle("Ошибка доступа базы данных, обратитесь в техническую поддержку!");
+        problem.setTitle("Внутренняя ошибка сервера");
         return problem;
     }
 

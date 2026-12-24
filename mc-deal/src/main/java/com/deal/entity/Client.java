@@ -21,11 +21,11 @@ public class Client {
     @GeneratedValue(strategy = GenerationType.UUID)
     @Setter(AccessLevel.NONE)
     private UUID id;
-    public String firstName;
-    public String lastName;
-    public String middleName;
-    public LocalDate birthDate;
-    public String email;
+    private String firstName;
+    private String lastName;
+    private String middleName;
+    private LocalDate birthDate;
+    private String email;
     @JdbcTypeCode(SqlTypes.JSON)
     private PassportDto passport;
 }
